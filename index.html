@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-fx="prism">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>CareerOS — Liquid Glass Advisor</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%23003380'/%3E%3Cstop offset='50%25' stop-color='%230077cc'/%3E%3Cstop offset='100%25' stop-color='%2300b4ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M138 45 A 68 68 0 1 0 118 138 C 128 122 142 100 165 78 C 145 86 130 98 118 112 C 108 98 96 90 84 96 C 95 96 105 106 112 122 L 110 142 L 116 149 L 122 142 L 120 122 C 125 130 125 134 118 138 A 62 62 0 1 1 138 45 Z' fill='url(%23g)'/%3E%3Ccircle cx='116' cy='86' r='11' fill='%23002b70'/%3E%3Cpolygon points='175,46 180,61 196,61 183,70 188,85 175,76 162,85 167,70 154,61 170,61' fill='%23ffcc00'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+
+  <!-- GENERATIVE PARTICLE & EVOLVING RADIAL ORB CANVAS -->
+  <canvas id="careerosCanvas"></canvas>
+
+  <!-- OPENING SPLASH ANIMATION -->
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-logo-wrap">
+      <svg width="70" height="64" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="splashLogoGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#002b70"/>
+            <stop offset="50%" stop-color="#0077cc"/>
+            <stop offset="100%" stop-color="#00b4ff"/>
+          </linearGradient>
+        </defs>
+        <path d="M138 45 A 68 68 0 1 0 118 138 C 128 122 142 100 165 78 C 145 86 130 98 118 112 C 108 98 96 90 84 96 C 95 96 105 106 112 122 L 110 142 L 116 149 L 122 142 L 120 122 C 125 130 125 134 118 138 A 62 62 0 1 1 138 45 Z" fill="url(#splashLogoGrad)"/>
+        <circle cx="116" cy="86" r="11" fill="#002b70"/>
+        <polygon points="175,46 180,61 196,61 183,70 188,85 175,76 162,85 167,70 154,61 170,61" fill="#ffcc00"/>
+      </svg>
+    </div>
+    <div class="splash-title">CareerOS</div>
+  </div>
+
+  <!-- STARTUP GEMINI API KEY MODAL -->
+  <div class="modal-backdrop" id="apiKeyModal" style="z-index: 1200;">
+    <div class="liquid-glass modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+        <h2 style="margin:0;">🔑 Connect Your Gemini API Key</h2>
+        <span class="pill pill-amber" style="margin:0;">Required for AI</span>
+      </div>
+      <p class="sub" style="margin-bottom:12px;">
+        A Gemini API key is <strong>required to run all AI-powered functions</strong> (Deep Career Analysis, AI Admission Guidance, Performance Coaching, Resume Critique, Mock Interview Evaluation, Visual Studio, and AI Mentor Chat).
+      </p>
+      <div class="security-notice">
+        <strong>Why is no API key included by default?</strong><br>
+        The environment file (<code>.env</code>) is intentionally left empty so that when this project is published or submitted publicly, no personal API key is exposed, leaked, or abused (preventing unauthorized access, quota exhaustion, and unexpected billing). Any key you enter here is stored <strong>only in your browser's localStorage</strong>.
+      </div>
+      <label style="margin-top:6px;">
+        <span>Gemini API Key</span>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:none;">Get a free key ↗</a>
+      </label>
+      <input type="password" id="startupApiKeyInput" placeholder="Paste your Gemini API Key (AIza...)" />
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+        <button class="btn-primary" style="margin-top:0;" onclick="saveStartupApiKey()">Save Key &amp; Enable AI</button>
+        <button class="icon-btn" style="justify-content:center; padding:11px 16px;" onclick="continueOfflineDemo()">Continue in Offline Demo Mode (No Key)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE-AWARE ONBOARDING MODAL -->
+  <div class="modal-backdrop" id="onboardingModal">
+    <div class="liquid-glass modal-card">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+        <div class="brand-logo-box">
+          <svg width="26" height="24" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+            <path d="M138 45 A 68 68 0 1 0 118 138 C 128 122 142 100 165 78 C 145 86 130 98 118 112 C 108 98 96 90 84 96 C 95 96 105 106 112 122 L 110 142 L 116 149 L 122 142 L 120 122 C 125 130 125 134 118 138 A 62 62 0 1 1 138 45 Z" fill="#0055b3"/>
+            <circle cx="116" cy="86" r="11" fill="#002b70"/>
+            <polygon points="175,46 180,61 196,61 183,70 188,85 175,76 162,85 167,70 154,61 170,61" fill="#ffcc00"/>
+          </svg>
+        </div>
+        <h2 style="margin:0;">Student &amp; Career Setup</h2>
+      </div>
+      <p class="sub" style="margin-bottom:12px;">Enter your highest education level and subject marks for accurate guidance.</p>
+
+      <div class="subjects-2col">
+        <div>
+          <label style="margin-top:4px;">Your Name</label>
+          <input type="text" id="obName" placeholder="e.g., Bhagavant" />
+        </div>
+        <div>
+          <label style="margin-top:4px;">Weekly Study Hours</label>
+          <input type="number" id="obHours" value="12" min="1" max="60" />
+        </div>
+      </div>
+
+      <label>Highest / Current Education Level</label>
+      <select id="obStage" onchange="updateOnboardingFields()">
+        <option value="10th Grade">10th Grade (Secondary School)</option>
+        <option value="12th Grade">12th Grade (Higher Secondary)</option>
+        <option value="College / Engineering" selected>College / Engineering Undergraduate</option>
+        <option value="Working Adult">Working Professional / Graduate</option>
+      </select>
+
+      <div id="obGroupWrap" style="display:none;">
+        <label>12th Stream / Group Selected</label>
+        <select id="ob12Group" onchange="updateOnboardingFields()">
+          <option value="Computer Science (PCMC)">Computer Science Group (Maths, Physics, Chemistry, CS)</option>
+          <option value="Bio-Maths (PCMB)">Bio-Maths Group (Maths, Physics, Chemistry, Biology)</option>
+          <option value="Commerce">Commerce Group (Accountancy, Commerce, Economics, Business Maths)</option>
+          <option value="Arts &amp; Humanities">Arts &amp; Humanities (History, Economics, Political Science, English)</option>
+        </select>
+      </div>
+
+      <div id="obCollegeDeptWrap" style="display:block;">
+        <label>College Degree &amp; Department</label>
+        <select id="obCollegeDept" onchange="updateOnboardingFields()">
+          <option value="B.E / B.Tech — AI &amp; Machine Learning / CSE">B.E / B.Tech — AI &amp; ML / Computer Science</option>
+          <option value="B.E / B.Tech — ECE / EEE">B.E / B.Tech — Electronics &amp; Electrical (ECE / EEE)</option>
+          <option value="B.E / B.Tech — Mechanical / Civil">B.E / B.Tech — Mechanical / Civil / Core</option>
+          <option value="B.Sc / BCA — Computer &amp; Data Science">B.Sc / BCA — Computer &amp; Data Science</option>
+          <option value="B.Com / BBA — Commerce &amp; Management">B.Com / BBA — Commerce &amp; Management</option>
+        </select>
+      </div>
+
+      <div class="subject-panel">
+        <div class="subject-panel-title" id="obSubjectPanelTitle">College Academic &amp; Core Subject Marks</div>
+        <div class="subjects-2col" id="obSubjectInputsGrid"></div>
+      </div>
+
+      <label>Target Career Aspiration</label>
+      <input type="text" id="obJob" list="careerOptions" placeholder="e.g., AI Engineer" value="AI Engineer" />
+
+      <button class="btn-primary" onclick="saveOnboarding()">Save Profile &amp; Analyze</button>
+    </div>
+  </div>
+
+  <!-- GENERATED SOURCE CODE INSPECTOR MODAL -->
+  <div class="modal-backdrop" id="visualCodeModal">
+    <div class="liquid-glass modal-card" style="max-width:820px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="margin:0;">&lt;/&gt; Generated Interactive Playground Source</h2>
+        <div style="display:flex; gap:8px;">
+          <button class="icon-btn" onclick="copyVisualSource()">📋 Copy HTML</button>
+          <button class="icon-btn" onclick="document.getElementById('visualCodeModal').style.display='none'">✕</button>
+        </div>
+      </div>
+      <pre id="visualSourcePre" style="background:var(--input-bg); border:1px solid var(--glass-border); border-radius:14px; padding:14px; max-height:62vh; overflow:auto; font-size:0.8rem; color:var(--accent); white-space:pre-wrap;"></pre>
+    </div>
+  </div>
+
+  <!-- UNIFIED PAGE SHELL -->
+  <div class="page-shell">
+
+    <!-- PERMANENT LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo-box">
+          <svg width="28" height="26" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="navLogoGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#002b70"/>
+                <stop offset="50%" stop-color="#0077cc"/>
+                <stop offset="100%" stop-color="#00b4ff"/>
+              </linearGradient>
+            </defs>
+            <path d="M138 45 A 68 68 0 1 0 118 138 C 128 122 142 100 165 78 C 145 86 130 98 118 112 C 108 98 96 90 84 96 C 95 96 105 106 112 122 L 110 142 L 116 149 L 122 142 L 120 122 C 125 130 125 134 118 138 A 62 62 0 1 1 138 45 Z" fill="url(#navLogoGrad)"/>
+            <circle cx="116" cy="86" r="11" fill="#002b70"/>
+            <polygon points="175,46 180,61 196,61 183,70 188,85 175,76 162,85 167,70 154,61 170,61" fill="#ffcc00"/>
+          </svg>
+        </div>
+        <span>CareerOS</span>
+      </div>
+
+      <div class="nav-links">
+        <button class="nav-tab active" id="nav-btn-advisor" onclick="switchTab('advisor', this)">🧭 Career &amp; Path</button>
+        <button class="nav-tab" id="nav-btn-ai-suggestions" onclick="switchTab('ai-suggestions', this)">⚡ AI Analysis</button>
+        <button class="nav-tab" id="nav-btn-admissions" onclick="switchTab('admissions', this)">🎓 Admissions</button>
+        <button class="nav-tab" id="nav-btn-students" onclick="switchTab('students', this)">📊 Students &amp; Predict</button>
+        <button class="nav-tab" id="nav-btn-resume" onclick="switchTab('resume', this)">📄 Resume AI</button>
+        <button class="nav-tab" id="nav-btn-interview" onclick="switchTab('interview', this)">🎤 Interview AI</button>
+        <button class="nav-tab" id="nav-btn-visual-studio" onclick="switchTab('visual-studio', this)">🎨 Visual Studio</button>
+        <button class="nav-tab" id="nav-btn-courses" onclick="switchTab('courses', this)">📚 Courses</button>
+        <button class="nav-tab" id="nav-btn-timetable" onclick="switchTab('timetable', this)">📅 Timetable</button>
+        <button class="nav-tab" id="nav-btn-settings" onclick="switchTab('settings', this)">⚙️ Settings</button>
+      </div>
+
+      <div class="nav-actions">
+        <select id="fxSelect" class="fx-select" onchange="setTransitionFx(this.value)" title="3D View Transition">
+          <option value="prism">3D Prism Flip</option>
+          <option value="portal">Cinematic Portal</option>
+          <option value="origami">Origami Reveal</option>
+          <option value="liquid">Liquid Crossfade</option>
+        </select>
+        <button class="icon-btn" style="width:100%; justify-content:center; border-radius:12px;" id="navKeyBtn" onclick="openApiKeyModal()" title="Configure Gemini API Key">
+          🔑 Add Key
+        </button>
+        <div class="nav-actions-row">
+          <button class="icon-btn" style="justify-content:center; border-radius:12px;" onclick="openOnboarding()" title="Edit Education &amp; Marks">
+            👤 <span id="navUserName">Profile</span>
+          </button>
+          <button class="icon-btn" style="justify-content:center; border-radius:12px;" onclick="toggleTheme()" id="themeBtn">
+            ☀️ Light
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main class="main-content">
+
+      <!-- TAB 1: CAREER ADVISOR -->
+      <section id="tab-advisor" class="view-section active">
+        <div class="grid-2">
+          <div class="liquid-glass card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <h2>Academic &amp; Skill Profile</h2>
+              <span class="pill" id="dashStageBadge">College / Engineering</span>
+            </div>
+            <p class="sub" id="dashAcademicSummary">Calibrate your scores and desired AI precision level.</p>
+
+            <label>Target Career Role</label>
+            <input type="text" id="jobInput" list="careerOptions" value="AI Engineer" />
+            <datalist id="careerOptions"></datalist>
+
+            <div class="stem-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+              <div>
+                <label id="lblMainQuant">Math / Quant</label>
+                <input type="number" id="mathInput" value="85" min="0" max="100" />
+              </div>
+              <div>
+                <label id="lblMainCore">Science / Core</label>
+                <input type="number" id="scienceInput" value="82" min="0" max="100" />
+              </div>
+              <div>
+                <label>Hours / Week</label>
+                <input type="number" id="hoursInput" value="12" min="1" max="60" />
+              </div>
+            </div>
+
+            <label>Coding Proficiency: <span id="lblCoding">2</span>/4</label>
+            <input type="range" id="codingInput" min="0" max="4" value="2" oninput="document.getElementById('lblCoding').textContent=this.value" />
+
+            <label>Analytical &amp; Math Logic: <span id="lblAnalytical">3</span>/4</label>
+            <input type="range" id="analyticalInput" min="0" max="4" value="3" oninput="document.getElementById('lblAnalytical').textContent=this.value" />
+
+            <label>Problem Solving &amp; DSA: <span id="lblDsa">1</span>/4</label>
+            <input type="range" id="dsaInput" min="0" max="4" value="1" oninput="document.getElementById('lblDsa').textContent=this.value" />
+
+            <div class="accuracy-box">
+              <label style="margin-top:0; color: var(--accent);">
+                AI Accuracy &amp; Scope Controller: <span id="lblAccuracy">80% (High Accuracy)</span>
+              </label>
+              <input type="range" id="accuracyInput" min="0" max="100" value="80" oninput="updateAccuracyLabel(this.value)" />
+              <div class="accuracy-labels">
+                <span>0% Widely Suitable</span>
+                <span>100% Hyper-Accurate</span>
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="runAdvisor()">Generate Career &amp; Skill Roadmap</button>
+          </div>
+
+          <div class="liquid-glass card">
+            <h2>Diagnostic Roadmap</h2>
+            <p class="sub">Matched against 139+ empirical career benchmarks.</p>
+
+            <div id="advisorResult">
+              <div style="text-align: center; padding: 34px 16px; color: var(--text-secondary);">
+                Adjust your parameters on the left and click <strong>Generate Career &amp; Skill Roadmap</strong> to view your personalized plan.
+              </div>
+            </div>
+
+            <!-- CLICKABLE SCHEDULE & COMPLETION PROGRESS WIDGET -->
+            <div class="schedule-widget" onclick="goToTimetable()" title="Click to open Timetable &amp; mark tasks complete">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:0.95rem;">📅 Active Exam &amp; Work Schedule</strong>
+                <span style="font-weight:700; color:#10b981; font-size:0.92rem;" id="dashSchedulePct">0% Completed</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="dashScheduleBar" style="width: 0%;"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--text-secondary);">
+                <span id="dashNextEvent">No upcoming exams or shifts logged</span>
+                <span style="color:var(--accent); font-weight:600;">Manage Schedule →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: AI ANALYSIS -->
+      <section id="tab-ai-suggestions" class="view-section">
+        <div class="liquid-glass card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h2>Gemini AI Deep Career Analysis</h2>
+              <p class="sub">Powered by your accuracy controller setting (<span id="aiAccBadge">80%</span> precision).</p>
+            </div>
+            <button class="icon-btn" onclick="runAdvisor()">🔄 Refresh AI Analysis</button>
+          </div>
+
+          <div id="aiAnalysisContent" class="ai-box markdown-body">
+            <p>Run the Career Advisor first (or click <strong>Refresh AI Analysis</strong>) to generate tailored AI insights, project ideas, and adjacent role suggestions based on your Accuracy Controller setting.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: UNIVERSAL VISUAL STUDIO -->
+      <section id="tab-visual-studio" class="view-section">
+        <div class="liquid-glass preset-bar">
+          <span style="font-size:0.8rem; font-weight:700; color:var(--accent);">Instant Visual Topics:</span>
+          <button class="visual-pill-btn" onclick="launchPresetVisual('Python Lists, Slicing &amp; List Comprehensions', 'Python')">🐍 Python Lists</button>
+          <button class="visual-pill-btn" onclick="launchPresetVisual('SQL INNER JOIN, LEFT JOIN &amp; RIGHT JOIN Visual Tables', 'SQL / Databases')">🗄️ SQL Joins</button>
+          <button class="visual-pill-btn" onclick="launchPresetVisual('Binary Search &amp; Bubble Sort Algorithm Step-by-Step', 'Data Structures &amp; Algorithms')">🌳 DSA Search &amp; Sort</button>
+          <button class="visual-pill-btn" onclick="launchPresetVisual('React useState and useEffect Component Lifecycle', 'JavaScript / React')">⚛️ React Hooks</button>
+          <button class="visual-pill-btn" onclick="launchPresetVisual('Git Branch, Commit, Merge &amp; Rebase Workflow', 'Git / Docker / Cloud')">🔀 Git Workflow</button>
+          <button class="visual-pill-btn" onclick="launchPresetVisual('C++ Pointers, Memory Addresses &amp; Dereferencing', 'C / C++')">⚙️ C++ Pointers</button>
+        </div>
+
+        <div class="visual-studio-grid">
+          <div class="liquid-glass card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2>Visual Topic Engine</h2>
+                <span class="pill" id="vsEngineBadge" style="margin:0;">Interactive Ready</span>
+              </div>
+              <p class="sub" style="margin-top:4px;">Generate a live, changeable visual playground with step-by-step execution for any language or CS topic.</p>
+
+              <label>Coding Language / Platform</label>
+              <select id="vsPlatform">
+                <option value="Auto-Detect">Auto-Detect from Topic</option>
+                <option value="Python">Python (Core, Pandas, NLP, ML)</option>
+                <option value="JavaScript / TypeScript / React">JavaScript / TypeScript / React</option>
+                <option value="SQL / Relational Databases">SQL / Databases</option>
+                <option value="C / C++">C / C++</option>
+                <option value="Java">Java</option>
+                <option value="Data Structures &amp; Algorithms">Data Structures &amp; Algorithms</option>
+                <option value="Git / Docker / Cloud">Git / Docker / Cloud</option>
+              </select>
+
+              <label>Topic or Visual Modification</label>
+              <textarea id="vsTopicInput" rows="4" placeholder="e.g., Teach me Python dictionaries &amp; hash collisions, or visualize REST API request/response cycles..."></textarea>
+
+              <label style="justify-content:flex-start; gap:8px; cursor:pointer; background:var(--input-bg); padding:10px 12px; border-radius:12px; border:1px solid var(--glass-border);">
+                <input type="checkbox" id="vsIterateCheck" style="width:16px; height:16px; accent-color:var(--accent);">
+                <span>Iterate on current visual (modify existing playground)</span>
+              </label>
+
+              <button class="btn-primary" id="vsGenerateBtn" onclick="generateVisualStudio()">
+                ✨ Build Interactive Visual
+              </button>
+            </div>
+
+            <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--glass-border);">
+              <div style="font-size:0.78rem; font-weight:700; color:var(--accent); margin-bottom:6px;">Visual Concept Notes</div>
+              <div id="vsExplanationBox" class="markdown-body" style="background:var(--input-bg); border:1px solid var(--glass-border); border-radius:12px; padding:10px 12px; font-size:0.82rem; max-height:140px; overflow-y:auto;">
+                Explore the live Binary Search playground on the right, or enter any coding topic above to build a custom visual simulation.
+              </div>
+            </div>
+          </div>
+
+          <div class="liquid-glass sandbox-card" id="vsSandboxCard">
+            <div class="sandbox-toolbar">
+              <div class="sandbox-dots">
+                <span class="sandbox-dot" style="background:#ef4444;"></span>
+                <span class="sandbox-dot" style="background:#fbbf24;"></span>
+                <span class="sandbox-dot" style="background:#10b981;"></span>
+                <span style="font-size:0.78rem; font-weight:600; color:var(--text-secondary); margin-left:8px;">
+                  Live Interactive Sandbox • Changing Mode Enabled
+                </span>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="icon-btn" onclick="openVisualSource()">&lt;/&gt; Source</button>
+                <button class="icon-btn" onclick="toggleVisualFullscreen()">⛶ Fullscreen</button>
+                <button class="icon-btn" style="border-color:var(--accent); color:var(--accent);" onclick="downloadVisualHtml()">⬇ Save .html</button>
+              </div>
+            </div>
+            <iframe id="visualSandboxFrame" sandbox="allow-scripts"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: COURSES & MODULE STARS -->
+      <section id="tab-courses" class="view-section">
+        <div style="margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2>Curated Courses &amp; Module Tracker</h2>
+            <p class="sub" style="margin-bottom:0;">Hover over a course card to inspect modules, earn ⭐ Stars, and launch visual demos.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div class="pill" style="background: rgba(251, 191, 36, 0.18); color: #fbbf24; font-size:0.9rem; padding: 7px 14px; margin:0;">
+              ⭐ Total Stars: <span id="totalStarsCount">0</span>
+            </div>
+            <select id="courseFilter" style="width: auto;" onchange="renderCourses()">
+              <option value="all">All Courses (Free &amp; Paid)</option>
+              <option value="Free">Free Tutorials &amp; Certifications</option>
+              <option value="Paid">Paid Specializations</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3" id="coursesGrid"></div>
+      </section>
+
+      <!-- TAB 5: TIMETABLE SCHEDULER & CSV EXPORT -->
+      <section id="tab-timetable" class="view-section">
+        <div class="grid-2">
+          <div class="liquid-glass card">
+            <h2>Exam &amp; Work Schedule Builder</h2>
+            <p class="sub">Log exact exam dates, study sessions, or work shifts and track completion.</p>
+
+            <div class="date-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div>
+                <label>Date</label>
+                <input type="date" id="ttDate" />
+              </div>
+              <div>
+                <label>Day of Week</label>
+                <select id="ttDay">
+                  <option>Monday</option>
+                  <option>Tuesday</option>
+                  <option>Wednesday</option>
+                  <option>Thursday</option>
+                  <option>Friday</option>
+                  <option>Saturday</option>
+                  <option>Sunday</option>
+                </select>
+              </div>
+            </div>
+
+            <label>Time Slot</label>
+            <input type="text" id="ttTime" placeholder="e.g., 06:00 PM - 08:00 PM" value="06:00 PM - 08:00 PM" />
+
+            <label>Activity / Exam / Shift Name</label>
+            <input type="text" id="ttTitle" placeholder="e.g., Math Midterm Exam / Python Module 2" />
+
+            <label>Category</label>
+            <select id="ttCategory">
+              <option value="Student Exam">Student Exam</option>
+              <option value="Study / Revision">Study / Revision</option>
+              <option value="Adult Work Shift">Adult Work Shift</option>
+              <option value="Skill Upskilling">Skill Upskilling</option>
+            </select>
+
+            <button class="btn-primary" onclick="addScheduleItem()">+ Add to Timetable</button>
+          </div>
+
+          <div class="liquid-glass card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <h2>Your Smart Schedule</h2>
+                <p class="sub" style="margin-bottom:0;">
+                  Completion Progress: <strong style="color:#10b981;" id="tabSchedulePct">0%</strong>
+                </p>
+              </div>
+              <button class="icon-btn" style="background: #10b981; color: #fff; border:none;" onclick="exportCSV()">
+                📥 Extract Excel / CSV
+              </button>
+            </div>
+
+            <div class="progress-track" style="margin-top:14px;">
+              <div class="progress-fill" id="tabScheduleBar" style="width: 0%;"></div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Done</th>
+                    <th>Date &amp; Day</th>
+                    <th>Time</th>
+                    <th>Activity</th>
+                    <th>Type</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="timetableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: AI ADMISSION ASSISTANT -->
+      <section id="tab-admissions" class="view-section">
+        <div class="grid-2">
+          <div class="liquid-glass card">
+            <h2>🎓 AI Admission Assistant</h2>
+            <p class="sub">Evaluate university eligibility, entrance exam readiness, SOP strategy, and scholarship fit.</p>
+
+            <div class="subjects-2col">
+              <div>
+                <label>Current Academic Stage</label>
+                <select id="admStage">
+                  <option value="12th Grade">12th Grade / High School</option>
+                  <option value="Undergraduate / B.Tech" selected>Undergraduate / B.Tech</option>
+                  <option value="Graduate / Working Professional">Graduate / Working Professional</option>
+                </select>
+              </div>
+              <div>
+                <label>Aggregate Score (% or CGPA×10)</label>
+                <input type="number" id="admScore" value="86" min="0" max="100" />
+              </div>
+            </div>
+
+            <div class="subjects-2col">
+              <div>
+                <label>Entrance / Standardized Exam</label>
+                <input type="text" id="admExam" value="JEE Main / GATE / GRE" />
+              </div>
+              <div>
+                <label>Exam Score / Percentile</label>
+                <input type="text" id="admExamScore" value="92 Percentile" />
+              </div>
+            </div>
+
+            <label>Target Degree &amp; Specialization</label>
+            <input type="text" id="admDegree" value="B.Tech / M.S. in AI &amp; Data Science" />
+
+            <div class="subjects-2col">
+              <div>
+                <label>Preferred Region</label>
+                <input type="text" id="admRegion" value="India / Global" />
+              </div>
+              <div>
+                <label>Budget Preference</label>
+                <select id="admBudget">
+                  <option value="Public / Scholarship-Focused">Public / Scholarship-Focused</option>
+                  <option value="Moderate / Tier-1 Private &amp; Public" selected>Moderate / Tier-1 Private &amp; Public</option>
+                  <option value="Flexible / International">Flexible / International</option>
+                </select>
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="runAdmissionAssistant()">Evaluate Admission Readiness</button>
+          </div>
+
+          <div class="liquid-glass card">
+            <h2>Admission Strategy &amp; Shortlist</h2>
+            <p class="sub">Readiness tier, target/safe institutions, and application checklist.</p>
+            <div id="admissionResult" class="markdown-body">
+              <div style="text-align:center; padding:34px 16px; color:var(--text-secondary);">
+                Enter your scores and target degree on the left, then click <strong>Evaluate Admission Readiness</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: SMART STUDENT MANAGEMENT & PERFORMANCE PREDICTION -->
+      <section id="tab-students" class="view-section">
+        <div class="grid-2">
+          <div class="liquid-glass card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <h2>👥 Smart Student Management</h2>
+                <p class="sub" style="margin-bottom:8px;">Manage student cohorts, track attendance, and export records.</p>
+              </div>
+              <button class="icon-btn" style="background:#10b981; color:#fff; border:none;" onclick="exportStudentsCSV()">📥 Export CSV</button>
+            </div>
+
+            <div class="subjects-2col">
+              <div>
+                <label>Student Name</label>
+                <input type="text" id="stuName" placeholder="e.g., Ananya R." />
+              </div>
+              <div>
+                <label>Department / Track</label>
+                <input type="text" id="stuDept" value="CSE - AI &amp; ML" />
+              </div>
+            </div>
+            <div class="stem-grid" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+              <div>
+                <label>Current %</label>
+                <input type="number" id="stuScore" value="84" min="0" max="100" />
+              </div>
+              <div>
+                <label>Attendance %</label>
+                <input type="number" id="stuAttendance" value="90" min="0" max="100" />
+              </div>
+              <div>
+                <label>Study Hrs/Wk</label>
+                <input type="number" id="stuHours" value="14" min="0" max="80" />
+              </div>
+            </div>
+            <button class="btn-primary" onclick="addStudentRecord()">+ Add Student Record</button>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Track</th>
+                    <th>Score</th>
+                    <th>Att.</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentRosterBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="liquid-glass card">
+            <h2>📈 Student Performance Prediction</h2>
+            <p class="sub">Predict final exam score, projected CGPA, and academic risk level.</p>
+
+            <div class="subjects-2col">
+              <div>
+                <label>Student Name</label>
+                <input type="text" id="predName" value="Bhagavanth" />
+              </div>
+              <div>
+                <label>Current Internal Score (%)</label>
+                <input type="number" id="predCurrent" value="82" min="0" max="100" />
+              </div>
+            </div>
+
+            <div class="subjects-2col">
+              <div>
+                <label>Attendance Rate (%)</label>
+                <input type="number" id="predAttendance" value="88" min="0" max="100" />
+              </div>
+              <div>
+                <label>Weekly Study Hours</label>
+                <input type="number" id="predHours" value="14" min="0" max="80" />
+              </div>
+            </div>
+
+            <div class="subjects-2col">
+              <div>
+                <label>Assignment Completion (%)</label>
+                <input type="number" id="predAssign" value="90" min="0" max="100" />
+              </div>
+              <div>
+                <label>Mock Test Average (%)</label>
+                <input type="number" id="predMock" value="79" min="0" max="100" />
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="runPerformancePrediction()">Predict Final Performance</button>
+
+            <div id="predictionResult" style="margin-top:16px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: AI RESUME ANALYZER -->
+      <section id="tab-resume" class="view-section">
+        <div class="grid-2">
+          <div class="liquid-glass card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <h2>📄 AI Resume Analyzer</h2>
+              <button class="icon-btn" onclick="loadSampleResume()">✨ Load Sample</button>
+            </div>
+            <p class="sub">Check ATS keyword alignment, quantified impact, and get bullet-point rewrites.</p>
+
+            <label>Target Job Role</label>
+            <input type="text" id="resTargetRole" list="careerOptions" value="AI Engineer" />
+
+            <label>Upload Resume (.txt / .md) or Paste Below</label>
+            <input type="file" id="resFileInput" accept=".txt,.md" onchange="handleResumeUpload(event)" />
+
+            <label>Resume Content</label>
+            <textarea id="resText" rows="10" placeholder="Paste your resume summary, skills, projects, and experience here..."></textarea>
+
+            <button class="btn-primary" onclick="runResumeAnalyzer()">Analyze Resume &amp; ATS Score</button>
+          </div>
+
+          <div class="liquid-glass card">
+            <h2>ATS Score &amp; Keyword Diagnostic</h2>
+            <p class="sub">Matched competencies, missing keywords, and AI critique.</p>
+            <div id="resumeResult">
+              <div style="text-align:center; padding:34px 16px; color:var(--text-secondary);">
+                Paste your resume text or load a sample on the left, then click <strong>Analyze Resume &amp; ATS Score</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 9: AI INTERVIEW PREPARATION ASSISTANT -->
+      <section id="tab-interview" class="view-section">
+        <div class="grid-2">
+          <div class="liquid-glass card">
+            <h2>🎤 AI Interview Preparation Assistant</h2>
+            <p class="sub">Generate role-specific interview questions and receive rubric-based feedback.</p>
+
+            <label>Target Role</label>
+            <input type="text" id="intRole" list="careerOptions" value="AI Engineer" />
+
+            <div class="subjects-2col">
+              <div>
+                <label>Interview Round</label>
+                <select id="intRound">
+                  <option value="Technical &amp; Coding">Technical &amp; Coding</option>
+                  <option value="System Design">System Design</option>
+                  <option value="Behavioral (STAR)">Behavioral (STAR)</option>
+                  <option value="HR &amp; Culture Fit">HR &amp; Culture Fit</option>
+                </select>
+              </div>
+              <div>
+                <label>Difficulty</label>
+                <select id="intDifficulty">
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate" selected>Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="generateInterviewQuestion()">🎯 Generate Interview Question</button>
+
+            <div id="interviewQuestionBox" class="ai-box markdown-body" style="margin-top:16px;">
+              <p>Click <strong>Generate Interview Question</strong> to start your mock interview session.</p>
+            </div>
+          </div>
+
+          <div class="liquid-glass card">
+            <h2>Your Response &amp; AI Evaluation</h2>
+            <p class="sub">Draft your answer and get a score out of 10, strengths, and an improved sample answer.</p>
+
+            <label>Your Interview Answer</label>
+            <textarea id="intAnswer" rows="8" placeholder="Write your structured response here (use STAR method for behavioral or step-by-step logic for technical)..."></textarea>
+
+            <button class="btn-primary" onclick="evaluateInterviewAnswer()">📝 Evaluate My Answer</button>
+
+            <div id="interviewEvalBox" class="ai-box markdown-body" style="margin-top:16px; display:none;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 10: SETTINGS PANEL -->
+      <section id="tab-settings" class="view-section">
+        <div class="grid-2">
+          <div class="liquid-glass card">
+            <h2>⚙️ API &amp; AI Model Settings</h2>
+            <p class="sub">Configure your Gemini API key and default recommendation behavior.</p>
+
+            <div class="security-notice">
+              <strong>Security Policy:</strong> <code>.env</code> ships with an empty <code>GEMINI_API_KEY=</code> so public repositories and project submissions never leak credentials. Your custom key stays in your browser's <code>localStorage</code>.
+            </div>
+
+            <label>Gemini API Key (Saved securely in your browser)</label>
+            <input type="password" id="settingsApiKey" placeholder="Paste Gemini API Key (AIza...)" />
+
+            <div style="margin-top:10px; font-size:0.84rem; color:var(--text-secondary);">
+              API Key Status:
+              <strong style="color:var(--accent);" id="settingsKeyStatusText">
+                Not set (Intentionally Empty — Offline Demo Mode)
+              </strong>
+            </div>
+
+            <label style="margin-top:18px;">Default AI Precision Mode</label>
+            <select id="settingsDefaultAcc">
+              <option value="85">High Accuracy (85% — Strict Role Alignment)</option>
+              <option value="50">Balanced (50% — Core + Adjacent Roles)</option>
+              <option value="20">Exploratory (20% — Widely Suitable Options)</option>
+            </select>
+
+            <button class="btn-primary" onclick="saveSettings()">Save AI Settings</button>
+            <button class="icon-btn" style="margin-top:10px; width:100%; justify-content:center; border-color:#ef4444; color:#ef4444;" onclick="clearSavedApiKey()">Remove Saved Browser Key</button>
+          </div>
+
+          <div class="liquid-glass card">
+            <h2>🎨 Appearance &amp; Workspace Data</h2>
+            <p class="sub">Customize your CareerOS interface and manage local records.</p>
+
+            <div class="step-item">
+              <div>
+                <strong>Interface Theme</strong>
+                <div style="font-size:0.82rem; color:var(--text-secondary);">Switch between Midnight Glass and Frosted Light</div>
+              </div>
+              <button class="icon-btn" onclick="toggleTheme()">Toggle Theme</button>
+            </div>
+
+            <div class="step-item">
+              <div>
+                <strong>Education Level &amp; Subject Marks</strong>
+                <div style="font-size:0.82rem; color:var(--text-secondary);">Re-open setup to update 10th, 12th stream, or college marks</div>
+              </div>
+              <button class="icon-btn" onclick="openOnboarding()">Edit Marks</button>
+            </div>
+
+            <div class="step-item">
+              <div>
+                <strong>Reset Saved Progress</strong>
+                <div style="font-size:0.82rem; color:var(--text-secondary);">Clear stored stars, schedules, and profile cache</div>
+              </div>
+              <button class="icon-btn" style="border-color:#ef4444; color:#ef4444;" onclick="resetWorkspace()">Reset Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- FLOATING GEMINI AI CHATBOT -->
+  <button class="chat-fab" onclick="toggleChat()">
+    <span style="background:white; border-radius:50%; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center;">
+      <svg width="16" height="15" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+        <path d="M138 45 A 68 68 0 1 0 118 138 C 128 122 142 100 165 78 C 145 86 130 98 118 112 C 108 98 96 90 84 96 C 95 96 105 106 112 122 L 110 142 L 116 149 L 122 142 L 120 122 C 125 130 125 134 118 138 A 62 62 0 1 1 138 45 Z" fill="#0055b3"/>
+        <circle cx="116" cy="86" r="11" fill="#002b70"/>
+        <polygon points="175,46 180,61 196,61 183,70 188,85 175,76 162,85 167,70 154,61 170,61" fill="#ffcc00"/>
+      </svg>
+    </span>
+    Ask Career AI
+  </button>
+
+  <div class="liquid-glass chat-drawer" id="chatDrawer">
+    <div class="chat-header">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="brand-logo-box" style="width:28px; height:28px; border-radius:8px;">
+          <svg width="20" height="18" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+            <path d="M138 45 A 68 68 0 1 0 118 138 C 128 122 142 100 165 78 C 145 86 130 98 118 112 C 108 98 96 90 84 96 C 95 96 105 106 112 122 L 110 142 L 116 149 L 122 142 L 120 122 C 125 130 125 134 118 138 A 62 62 0 1 1 138 45 Z" fill="#0055b3"/>
+            <circle cx="116" cy="86" r="11" fill="#002b70"/>
+            <polygon points="175,46 180,61 196,61 183,70 188,85 175,76 162,85 167,70 154,61 170,61" fill="#ffcc00"/>
+          </svg>
+        </div>
+        <span>CareerOS AI Mentor</span>
+      </div>
+      <button style="background:none; border:none; color:var(--text-primary); cursor:pointer; font-size:1.1rem;" onclick="toggleChat()">✕</button>
+    </div>
+
+    <div class="chat-key-bar">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span>
+          Key:
+          <strong id="keyStatusText">Offline Demo (No Key)</strong>
+        </span>
+        <button style="background:none; border:none; color:var(--accent); cursor:pointer; font-weight:600;" onclick="toggleKeyInput()">
+          🔑 Set Key
+        </button>
+      </div>
+      <div id="customKeyBox" style="display:none; margin-top:8px;">
+        <input type="password" id="userApiKey" placeholder="Paste Gemini API Key (AIza...)" style="padding:6px 10px; font-size:0.8rem;" onchange="saveCustomKey()" />
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg msg-bot markdown-body">
+        <p>Hi! I'm your <strong>CareerOS AI mentor</strong>. Ask me anything about subject choices, college degrees, exam prep, or career roadmaps!</p>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <input type="text" id="chatInput" placeholder="Ask a question..." onkeypress="if(event.key==='Enter') sendChat()" />
+      <button class="icon-btn" style="background:var(--accent); color:#070b14; border:none;" onclick="sendChat()">Send</button>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./ai-engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
